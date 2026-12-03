@@ -27,7 +27,7 @@ const CDN = "https://cdn.jsdelivr.net/gh/devicons/devicon/icons";
 
 function Chip({ name, icon, invertOnDark }: (typeof TECH)[number]) {
   return (
-    <div className="flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-card/50 px-4 py-2 backdrop-blur-sm">
+    <div className="flex shrink-0 items-center gap-2.5 rounded-full bg-card px-4 py-2 shadow-sm ring-1 ring-border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`${CDN}/${icon}.svg`}
@@ -37,7 +37,7 @@ function Chip({ name, icon, invertOnDark }: (typeof TECH)[number]) {
         loading="lazy"
         className={`size-5.5 ${invertOnDark ? "dark:brightness-0 dark:invert" : ""}`}
       />
-      <span className="font-mono text-xs tracking-wider whitespace-nowrap uppercase">{name}</span>
+      <span className="text-sm font-medium whitespace-nowrap">{name}</span>
     </div>
   );
 }
@@ -45,14 +45,11 @@ function Chip({ name, icon, invertOnDark }: (typeof TECH)[number]) {
 export function TechMarquee() {
   return (
     <section aria-label="Tech stack" className="mx-auto max-w-6xl px-6 py-10 sm:px-10">
-      <p className="mb-6 font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase">
-        <span className="text-primary">{"// "}</span>stack
+      <p className="mb-6 font-mono text-xs tracking-[0.3em] uppercase">
+        <span className="text-g-red">●</span> stack
       </p>
-      <div className="group/marquee relative flex overflow-hidden border-y border-border/60 py-5">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-linear-to-r from-background to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-background to-transparent" />
-
-        <div className="flex min-w-full shrink-0 items-center gap-3 pr-3 animate-marquee">
+      <div className="group/marquee relative flex overflow-hidden py-5">
+                <div className="flex min-w-full shrink-0 items-center gap-3 pr-3 animate-marquee">
           {TECH.map((t) => (
             <Chip key={t.name} {...t} />
           ))}

@@ -3,10 +3,16 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const COLORS = ["bg-g-blue", "bg-g-red", "bg-g-yellow", "bg-g-green"];
+const SOFT = [
+  "bg-g-blue/15 text-g-blue",
+  "bg-g-red/15 text-g-red",
+  "bg-g-yellow/25 text-[#a06a00] dark:text-g-yellow",
+  "bg-g-green/15 text-g-green",
+];
 
-// Judul section besar: nomor mono + judul yang naik dari balik mask + garis
-// yang "tergambar" saat masuk viewport.
+// Judul section: label level "01/06" bergaya HUD, judul pixel, dan garis
+// putus-putus 4 warna yang muncul per blok saat masuk viewport.
 export function SectionHeading({
   children,
   number,
@@ -21,40 +27,46 @@ export function SectionHeading({
   className?: string;
 }) {
   const center = align === "center";
+  const idx = number ? (parseInt(number, 10) - 1) % COLORS.length : 0;
   return (
     <div
       className={cn(
-        "mb-10 flex flex-col gap-3",
+        "mb-10 flex flex-col gap-4",
         center ? "items-center text-center" : "items-start",
         className
       )}
     >
       {number && (
-        <span className="font-mono text-xs tracking-[0.3em] text-primary">
-          {number} <span className="text-muted-foreground">/ {total}</span>
+        <span
+          className={cn(
+            "inline-block rounded-full px-3 py-1 font-mono text-xs tracking-widest",
+            SOFT[idx]
+          )}
+        >
+          {number} / {total}
         </span>
       )}
-      <div className="overflow-hidden pb-2">
-        <motion.h2
-          initial={{ y: "110%" }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.8, ease }}
-          className="font-display text-4xl leading-none font-bold tracking-tighter sm:text-5xl"
-        >
-          {children}
-        </motion.h2>
+      <motion.h2
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="font-display text-3xl leading-tight sm:text-5xl"
+      >
+        {children}
+      </motion.h2>
+      <div className={cn("flex w-full max-w-sm gap-1.5", center && "max-w-xs")} aria-hidden>
+        {COLORS.map((c, i) => (
+          <motion.span
+            key={c}
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.3, delay: 0.15 + i * 0.1 }}
+            className={cn("h-1.5 flex-1 origin-left rounded-full rtl:origin-right", c)}
+          />
+        ))}
       </div>
-      <motion.span
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 1, delay: 0.2, ease }}
-        className={cn(
-          "h-px w-full bg-linear-to-r from-primary via-border to-transparent",
-          center ? "max-w-xs origin-center" : "origin-left rtl:origin-right"
-        )}
-      />
     </div>
   );
 }

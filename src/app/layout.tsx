@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Pixelify_Sans, Figtree, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
@@ -12,15 +12,21 @@ import type { Locale } from "@/lib/i18n/dictionaries";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-// Grotesque modern & tegas untuk seluruh teks + mono untuk label teknis.
-// Menjauh dari font generik (Inter/Geist/Arial/Space Grotesk).
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+// Tema Google-soft: Pixelify Sans hanya untuk judul (sentuhan pixel halus),
+// Figtree untuk teks bacaan, JetBrains Mono untuk label kecil.
+const pixelify = Pixelify_Sans({
+  variable: "--font-pixelify",
   subsets: ["latin"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const figtree = Figtree({
+  variable: "--font-figtree",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
   display: "swap",
@@ -56,11 +62,11 @@ export default async function RootLayout({
     <html
       lang={initialLocale}
       dir={initialLocale === "ar" ? "rtl" : "ltr"}
-      className={`${schibsted.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${pixelify.variable} ${figtree.variable} ${jetbrains.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <SplashScreen />
           <AuroraBackground />
           <LocaleProvider initialLocale={initialLocale}>{children}</LocaleProvider>

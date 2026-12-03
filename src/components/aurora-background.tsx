@@ -1,32 +1,30 @@
-import { SceneBackground } from "@/components/three/scene-background";
-import { CursorGlow } from "@/components/fx/cursor-glow";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
 
-// Lapisan latar global: scene three.js, grid redup, grain, sorotan kursor,
-// dan bar progres scroll. Semuanya di belakang konten & tidak menangkap klik.
+// Lapisan latar global: kisi pixel + beberapa balok pixel 4 warna melayang,
+// plus bar progres scroll. Semuanya di belakang konten & tidak menangkap klik.
+const BLOCKS = [
+  { c: "bg-g-blue", s: "size-6", x: "8%", y: "18%", d: "0s" },
+  { c: "bg-g-red", s: "size-4", x: "88%", y: "12%", d: "0.6s" },
+  { c: "bg-g-yellow", s: "size-8", x: "92%", y: "62%", d: "1.2s" },
+  { c: "bg-g-green", s: "size-5", x: "4%", y: "70%", d: "1.8s" },
+  { c: "bg-g-red", s: "size-3", x: "50%", y: "86%", d: "0.9s" },
+  { c: "bg-g-blue", s: "size-3", x: "70%", y: "35%", d: "2.1s" },
+];
+
 export function AuroraBackground() {
   return (
     <>
       <ScrollProgress />
-      <SceneBackground />
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 overflow-hidden">
-        <div
-          className="tech-grid absolute inset-0 opacity-30 dark:opacity-20"
-          style={{
-            maskImage: "radial-gradient(110% 80% at 50% 0%, black, transparent 70%)",
-            WebkitMaskImage: "radial-gradient(110% 80% at 50% 0%, black, transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute -top-40 right-0 h-[70vh] w-[60vw] opacity-60"
-          style={{
-            background:
-              "radial-gradient(50% 50% at 75% 25%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 70%)",
-          }}
-        />
+        <div className="pixel-grid absolute inset-0 opacity-60 dark:opacity-40" />
+        {BLOCKS.map((b, i) => (
+          <span
+            key={i}
+            className={`pixel-float absolute rounded-md opacity-25 dark:opacity-30 ${b.c} ${b.s}`}
+            style={{ left: b.x, top: b.y, animationDelay: b.d }}
+          />
+        ))}
       </div>
-      <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[55]" />
-      <CursorGlow />
     </>
   );
 }

@@ -58,7 +58,7 @@ export function Contact({ profile }: { profile: Profile }) {
         <SectionHeading number="06" align="center">
           {t("section.contact")}
         </SectionHeading>
-        <p className="mx-auto mb-12 max-w-2xl bg-linear-to-br from-foreground via-foreground to-primary bg-clip-text font-display text-3xl leading-tight font-semibold tracking-tight text-transparent sm:text-5xl">
+        <p className="mx-auto mb-12 max-w-2xl font-display text-4xl leading-tight sm:text-6xl">
           {t("contact.cta")}
         </p>
         <p className="mx-auto mb-10 max-w-md text-muted-foreground sm:text-lg">
@@ -69,7 +69,7 @@ export function Contact({ profile }: { profile: Profile }) {
           <Button
             size="lg"
             nativeButton={false}
-            className="h-auto min-h-12 max-w-full rounded-full px-7 py-3 text-sm leading-snug break-all whitespace-normal shadow-[0_12px_40px_-10px_var(--primary)] transition-shadow hover:shadow-[0_16px_50px_-8px_var(--primary)]"
+            className="h-auto min-h-12 max-w-full rounded-full px-7 py-3 text-sm leading-snug break-all whitespace-normal"
             render={<a href={`mailto:${profile.email}`} />}
           >
             <Mail className="size-4" />
@@ -86,7 +86,7 @@ export function Contact({ profile }: { profile: Profile }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="flex size-11 items-center justify-center rounded-full border border-border bg-card/40 text-muted-foreground backdrop-blur-sm transition-all hover:-translate-y-1 hover:border-primary hover:text-primary"
+                className="pixel-box-sm pixel-hover flex size-11 items-center justify-center rounded-full bg-card text-foreground hover:bg-g-yellow/25"
               >
                 <Icon className="size-5" />
               </a>
@@ -103,7 +103,7 @@ export function Contact({ profile }: { profile: Profile }) {
         <form
           ref={formRef}
           action={handleSubmit}
-          className="mt-8 space-y-4 rounded-2xl border border-border bg-card/50 p-6 text-left backdrop-blur-md sm:p-8"
+          className="mt-8 pixel-box space-y-4 p-6 text-left sm:p-8"
         >
           <input
             type="text"

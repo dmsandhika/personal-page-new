@@ -51,21 +51,21 @@ export function NavDock({ available }: { available: string[] }) {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 260, damping: 26 }}
-          className="fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-background/70 p-1 shadow-2xl backdrop-blur-xl"
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="fixed inset-x-0 bottom-5 z-50 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] items-center gap-0.5 overflow-x-auto pixel-box gap-1 rounded-full bg-card/90 p-1.5 backdrop-blur"
         >
           {items.map((i) => (
             <a
               key={i.id}
               href={`#${i.id}`}
-              className="relative rounded-full px-3.5 py-2 font-mono text-[0.65rem] tracking-widest whitespace-nowrap uppercase transition-colors sm:px-4"
+              className="relative rounded-full px-3 py-2 font-mono text-[0.7rem] tracking-wider whitespace-nowrap uppercase transition-colors sm:px-4"
               style={{ color: active === i.id ? "var(--primary-foreground)" : undefined }}
             >
               {active === i.id && (
                 <motion.span
                   layoutId="dock-pill"
                   className="absolute inset-0 rounded-full bg-primary"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  transition={{ duration: 0.15 }}
                 />
               )}
               <span className="relative">{t(i.key)}</span>

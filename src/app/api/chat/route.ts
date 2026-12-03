@@ -12,6 +12,60 @@ Tugas utama kamu:
 4. Gunakan format Markdown (bold, list, code snippet, dll.) agar jawaban mudah dibaca.
 `;
 
+// Urutan model: utama dulu, lalu cadangan. Bisa diganti tanpa deploy ulang lewat
+// env GEMINI_MODELS (dipisah koma). Model lama yang dihentikan Google (404)
+// dilewati otomatis; sebelum itu 503/429 dicoba ulang sebentar.
+const DEFAULT_MODELS = [
+  "gemini-flash-latest",
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
+];
+const RETRIES_PER_MODEL = 2;
+
+function modelList() {
+  const fromEnv = process.env.GEMINI_MODELS?.split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return fromEnv && fromEnv.length > 0 ? fromEnv : DEFAULT_MODELS;
+}
+
+function errorStatus(err: unknown): number | undefined {
+  return typeof err === "object" && err && "status" in err
+    ? Number((err as { status: unknown }).status)
+    : undefined;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function generateWithFallback(
+  genAI: GoogleGenerativeAI,
+  history: { role: string; parts: { text: string }[] }[],
+  message: string
+) {
+  let lastError: unknown;
+  for (const name of modelList()) {
+    const model = genAI.getGenerativeModel({ model: name, systemInstruction: SYSTEM_INSTRUCTION });
+    for (let attempt = 1; attempt <= RETRIES_PER_MODEL; attempt++) {
+      try {
+        const chat = model.startChat({ history });
+        const result = await chat.sendMessage(message);
+        return result.response.text();
+      } catch (err) {
+        lastError = err;
+        const status = errorStatus(err);
+        console.warn(`Gemini ${name} gagal (percobaan ${attempt}, status ${status ?? "?"})`);
+        // Overload / rate limit: tunggu sebentar lalu coba lagi model yang sama.
+        if ((status === 503 || status === 429) && attempt < RETRIES_PER_MODEL) {
+          await sleep(600 * attempt);
+          continue;
+        }
+        break; // 404 (model dihentikan), 400, dll: langsung ke model berikutnya
+      }
+    }
+  }
+  throw lastError;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -40,12 +94,6 @@ export async function POST(req: NextRequest) {
 
     // Initialize Gemini AI
     const genAI = new GoogleGenerativeAI(apiKey);
-    
-    // Primary model: gemini-flash-latest
-    const model = genAI.getGenerativeModel({
-      model: "gemini-flash-latest",
-      systemInstruction: SYSTEM_INSTRUCTION,
-    });
 
     // Format chat history for Gemini SDK (roles: 'user' | 'model')
     const formattedHistory = (history || []).map(
@@ -56,26 +104,21 @@ export async function POST(req: NextRequest) {
     );
 
     let responseText = "";
-
     try {
-      const chatSession = model.startChat({
-        history: formattedHistory,
-      });
-
-      const result = await chatSession.sendMessage(message);
-      responseText = result.response.text();
+      responseText = await generateWithFallback(genAI, formattedHistory, message);
     } catch (genError: unknown) {
-      // Fallback model: gemini-2.5-flash-lite
-      console.warn("Retrying with gemini-2.5-flash-lite...", genError);
-      const fallbackModel = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash-lite",
-        systemInstruction: SYSTEM_INSTRUCTION,
-      });
-      const chatSession = fallbackModel.startChat({
-        history: formattedHistory,
-      });
-      const result = await chatSession.sendMessage(message);
-      responseText = result.response.text();
+      const status = errorStatus(genError);
+      console.error("Gemini gagal di semua model:", genError);
+      return NextResponse.json(
+        {
+          error: "Layanan AI sedang sibuk",
+          message:
+            status === 503 || status === 429
+              ? "Model AI sedang kelebihan permintaan. Coba lagi beberapa detik lagi."
+              : "Model AI tidak dapat dihubungi saat ini. Coba lagi nanti.",
+        },
+        { status: 503 }
+      );
     }
 
     // Optional Supabase DB persistence

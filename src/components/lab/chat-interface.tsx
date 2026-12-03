@@ -127,7 +127,7 @@ export function ChatInterface() {
           setIsMissingApiKey(true);
           setErrorNotice(data.message || "GEMINI_API_KEY belum dikonfigurasi.");
         } else {
-          setErrorNotice(data.error || "Gagal mendapatkan respon dari AI.");
+          setErrorNotice(data.message || data.error || "Gagal mendapatkan respon dari AI.");
         }
         setIsLoading(false);
         return;

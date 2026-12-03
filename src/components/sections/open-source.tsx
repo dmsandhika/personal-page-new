@@ -9,6 +9,13 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { CountUp } from "@/components/motion/count-up";
 import { SectionHeading } from "@/components/section-heading";
 import { GithubIcon } from "@/components/icons/social-icons";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useLocale } from "@/lib/i18n/locale-context";
 import { pickByLocale, type DictionaryKey } from "@/lib/i18n/dictionaries";
 
@@ -61,7 +68,7 @@ function packageOf(item: OpenSourceItem, reg: Registry) {
   return reg === "npm" ? item.npm_package : reg === "composer" ? item.composer_package : item.docker_image;
 }
 
-function Card({ item }: { item: OpenSourceItem }) {
+function Card({ item, onOpen }: { item: OpenSourceItem; onOpen: () => void }) {
   const { locale, t } = useLocale();
   const registries = (["npm", "composer", "docker"] as const).filter((r) => packageOf(item, r));
   const [reg, setReg] = useState<Registry | undefined>(registries[0]);
@@ -76,7 +83,6 @@ function Card({ item }: { item: OpenSourceItem }) {
   const repoUrl = item.repo ? `https://github.com/${item.repo}` : null;
   const pkg = reg ? packageOf(item, reg) : null;
   const regUrl = reg && pkg ? REGISTRY[reg].url(pkg) : null;
-  const mainUrl = repoUrl ?? regUrl ?? item.homepage_url;
   const s = item.stats;
   const lang = s.language;
 
@@ -119,7 +125,7 @@ function Card({ item }: { item: OpenSourceItem }) {
         />
       )}
 
-      <div className="relative flex items-center justify-between gap-3 font-mono text-[0.65rem] tracking-wider uppercase">
+      <div className="flex items-center justify-between gap-3 font-mono text-[0.65rem] tracking-wider uppercase">
         <span className="flex items-center gap-2 text-muted-foreground">
           {item.featured && <span className="text-primary">★ {t("oss.featured")}</span>}
           {item.featured && <span aria-hidden>·</span>}
@@ -151,32 +157,22 @@ function Card({ item }: { item: OpenSourceItem }) {
         )}
       </div>
 
-      <h3
-        className={cn(
-          "relative mt-3 font-mono font-bold",
-          item.featured ? "text-2xl" : "text-lg"
-        )}
-      >
-        {mainUrl ? (
-          <a
-            href={mainUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${t("oss.openRepo")}: ${item.name}`}
-            className="inline-flex items-center gap-1.5 after:absolute after:inset-0 after:content-[''] hover:text-primary focus-visible:outline-none"
-          >
-            {item.name}
-            <ArrowUpRight className="size-4 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
-          </a>
-        ) : (
-          item.name
-        )}
+      <h3 className={cn("mt-3 font-mono font-bold", item.featured ? "text-2xl" : "text-lg")}>
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`${t("oss.viewDetail")}: ${item.name}`}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-start after:absolute after:inset-0 after:content-[''] hover:text-primary focus-visible:outline-none"
+        >
+          {item.name}
+          <ArrowUpRight className="size-4 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+        </button>
       </h3>
 
       {description && (
         <p
           className={cn(
-            "relative mt-2 text-sm leading-relaxed text-muted-foreground",
+            "mt-2 text-sm leading-relaxed text-muted-foreground",
             item.featured ? "line-clamp-4" : "line-clamp-3"
           )}
         >
@@ -220,7 +216,7 @@ function Card({ item }: { item: OpenSourceItem }) {
         </div>
       )}
 
-      <div className="relative mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4 font-mono text-[0.68rem] text-muted-foreground">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4 font-mono text-[0.68rem] text-muted-foreground">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {s.stars != null && (
             <span className="flex items-center gap-1">
@@ -265,6 +261,170 @@ function Card({ item }: { item: OpenSourceItem }) {
   );
 }
 
+// Dialog detail: deskripsi lengkap, perintah instalasi tiap registry, statistik, dan tautan.
+function DetailDialog({ item, onClose }: { item: OpenSourceItem | null; onClose: () => void }) {
+  const { locale, t } = useLocale();
+  const [copied, setCopied] = useState<string | null>(null);
+
+  async function copy(key: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
+    } catch {
+      /* clipboard bisa diblokir; abaikan */
+    }
+  }
+
+  return (
+    <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto sm:max-w-xl">
+        {item && <DetailBody item={item} locale={locale} t={t} copied={copied} copy={copy} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DetailBody({
+  item,
+  locale,
+  t,
+  copied,
+  copy,
+}: {
+  item: OpenSourceItem;
+  locale: Parameters<typeof pickByLocale>[0];
+  t: (key: DictionaryKey) => string;
+  copied: string | null;
+  copy: (key: string, text: string) => void;
+}) {
+  const s = item.stats;
+  const description = pickByLocale(locale, {
+    id: item.description,
+    en: item.description_en,
+    ar: item.description_ar,
+    jv: item.description_jv,
+  });
+  const repoUrl = item.repo ? `https://github.com/${item.repo}` : null;
+  const registries = (["npm", "composer", "docker"] as const).filter((r) => packageOf(item, r));
+
+  const rows: { label: string; value: string }[] = [];
+  if (s.stars != null) rows.push({ label: t("oss.stat.stars"), value: fmt(s.stars) });
+  if (s.forks != null) rows.push({ label: t("oss.forks"), value: fmt(s.forks) });
+  if (s.language) rows.push({ label: t("oss.language"), value: s.language });
+  if (s.license) rows.push({ label: t("oss.license"), value: s.license });
+  if (s.npm?.version) rows.push({ label: `npm ${t("oss.version")}`, value: `v${s.npm.version}` });
+  if (s.npm?.monthly != null) rows.push({ label: `npm${t("oss.perMonth")}`, value: fmt(s.npm.monthly) });
+  if (s.composer?.version) rows.push({ label: `composer ${t("oss.version")}`, value: `v${s.composer.version}` });
+  const cm = s.composer?.monthly ?? s.composer?.total;
+  if (cm != null) {
+    rows.push({ label: `composer${s.composer?.monthly != null ? t("oss.perMonth") : ""}`, value: fmt(cm) });
+  }
+  if (s.docker?.pulls != null) rows.push({ label: `docker ${t("oss.pulls")}`, value: fmt(s.docker.pulls) });
+
+  const linkClass =
+    "pixel-hover inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-2 text-sm font-medium ring-1 ring-border";
+
+  return (
+    <>
+      <DialogHeader className="gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-full bg-g-blue/15 px-2.5 py-0.5 font-medium text-g-blue">
+            {t(KIND_KEY[item.kind])}
+          </span>
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-0.5 font-medium",
+              item.status === "ready" ? "bg-g-green/15 text-g-green" : "bg-g-yellow/30"
+            )}
+          >
+            {item.status === "ready" ? t("oss.status.ready") : t("oss.status.progress")}
+          </span>
+          {item.featured && (
+            <span className="rounded-full bg-g-yellow/30 px-2.5 py-0.5 font-medium">★ {t("oss.featured")}</span>
+          )}
+        </div>
+        <DialogTitle className="font-mono text-xl font-bold break-all">{item.name}</DialogTitle>
+        {item.repo && <p className="font-mono text-xs text-muted-foreground">{item.repo}</p>}
+        {description && (
+          <DialogDescription className="text-sm leading-relaxed whitespace-pre-line">
+            {description}
+          </DialogDescription>
+        )}
+      </DialogHeader>
+
+      {registries.length > 0 && (
+        <section className="space-y-2">
+          <h4 className="font-mono text-xs tracking-wider text-muted-foreground uppercase">{t("oss.install")}</h4>
+          {registries.map((r) => {
+            const pkg = packageOf(item, r)!;
+            const cmd = REGISTRY[r].cmd(pkg);
+            return (
+              <div key={r} className="flex items-center gap-2 rounded-xl bg-muted py-2 ps-3 pe-2 font-mono text-xs">
+                <span className="text-primary">$</span>
+                <code className="min-w-0 flex-1 break-all">{cmd}</code>
+                <button
+                  type="button"
+                  onClick={() => copy(r, cmd)}
+                  aria-label={copied === r ? t("oss.copied") : t("oss.copy")}
+                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-g-yellow/25"
+                >
+                  {copied === r ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+                </button>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      <section className="space-y-2">
+        <h4 className="font-mono text-xs tracking-wider text-muted-foreground uppercase">{t("oss.stats")}</h4>
+        {rows.length > 0 ? (
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {rows.map((r) => (
+              <div key={r.label} className="rounded-xl bg-muted/70 px-3 py-2.5">
+                <dd className="font-display text-lg leading-tight tabular-nums">{r.value}</dd>
+                <dt className="mt-0.5 font-mono text-[0.65rem] tracking-wide text-muted-foreground uppercase">
+                  {r.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("oss.noStats")}</p>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h4 className="font-mono text-xs tracking-wider text-muted-foreground uppercase">{t("oss.links")}</h4>
+        <div className="flex flex-wrap gap-2">
+          {repoUrl && (
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <GithubIcon className="size-4" /> GitHub
+            </a>
+          )}
+          {registries.map((r) => (
+            <a
+              key={r}
+              href={REGISTRY[r].url(packageOf(item, r)!)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              <ExternalLink className="size-3.5" /> {r}
+            </a>
+          ))}
+          {item.homepage_url && (
+            <a href={item.homepage_url} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <ExternalLink className="size-3.5" /> {t("oss.homepage")}
+            </a>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
 export function OpenSourceSection({
   items,
   githubUrl,
@@ -274,6 +434,7 @@ export function OpenSourceSection({
 }) {
   const { t } = useLocale();
   const [filter, setFilter] = useState<OpenSourceKind | "all">("all");
+  const [selected, setSelected] = useState<OpenSourceItem | null>(null);
 
   if (items.length === 0) return null;
 
@@ -351,10 +512,12 @@ export function OpenSourceSection({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item, i) => (
           <FadeIn key={item.id} delay={(i % 3) * 0.06} className={cn("h-full", item.featured && "lg:col-span-2")}>
-            <Card item={item} />
+            <Card item={item} onOpen={() => setSelected(item)} />
           </FadeIn>
         ))}
       </div>
+
+      <DetailDialog item={selected} onClose={() => setSelected(null)} />
 
       {githubUrl && (
         <FadeIn>

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
+import { PacmanWanderer } from "@/components/fx/pacman-wanderer";
 
 // Lapisan latar global: kisi pixel + beberapa balok pixel 4 warna melayang,
 // plus bar progres scroll. Semuanya di belakang konten & tidak menangkap klik.
@@ -24,6 +25,7 @@ export function AuroraBackground() {
       <ScrollProgress />
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 overflow-hidden">
         <div className="pixel-grid absolute inset-0 opacity-60 dark:opacity-40" />
+        <PacmanWanderer />
         {BLOCKS.map((b, i) => (
           <span
             key={i}

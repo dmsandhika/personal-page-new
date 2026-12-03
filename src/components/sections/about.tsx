@@ -35,19 +35,19 @@ export function About({
 
       <RevealText
         text={bio}
-        className="font-display text-lg leading-[1.5] font-medium tracking-tight sm:text-2xl sm:leading-[1.5]"
+        className="text-xl leading-[1.6] sm:text-2xl sm:leading-[1.6]"
       />
 
       {items.length > 0 && (
         <FadeIn>
-          <div className="mt-10 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card/40 backdrop-blur-sm rtl:divide-x-reverse">
-            {items.map((s) => (
-              <div key={s.label} className="px-4 py-5 text-center sm:py-6">
-                <p className="font-display text-2xl font-bold text-primary tabular-nums sm:text-4xl">
+          <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-5">
+            {items.map((s, i) => (
+              <div key={s.label} className={`pixel-box pixel-hover px-2 py-5 text-center sm:py-6 ${["bg-g-blue/15 text-g-blue","bg-g-red/15 text-g-red","bg-g-green/15 text-g-green"][i % 3]}`}>
+                <p className="font-display text-3xl tabular-nums sm:text-5xl">
                   <CountUp to={s.n} />
-                  <span className="text-muted-foreground">+</span>
+                  <span>+</span>
                 </p>
-                <p className="mt-2 font-mono text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">
+                <p className="mt-2 font-mono text-[0.65rem] tracking-widest text-muted-foreground uppercase">
                   {s.label}
                 </p>
               </div>

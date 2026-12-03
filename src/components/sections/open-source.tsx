@@ -66,7 +66,6 @@ function Card({ item }: { item: OpenSourceItem }) {
   const registries = (["npm", "composer", "docker"] as const).filter((r) => packageOf(item, r));
   const [reg, setReg] = useState<Registry | undefined>(registries[0]);
   const [copied, setCopied] = useState(false);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
 
   const description = pickByLocale(locale, {
     id: item.description,
@@ -108,27 +107,15 @@ function Card({ item }: { item: OpenSourceItem }) {
 
   return (
     <div
-      onMouseMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        setPos({ x: e.clientX - r.left, y: e.clientY - r.top });
-      }}
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card/60 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-primary/50",
+        "pixel-box pixel-hover group relative flex h-full flex-col overflow-hidden p-5",
         item.featured && "lg:col-span-2"
       )}
     >
-      {/* sorot yang mengikuti kursor */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(260px circle at ${pos.x}px ${pos.y}px, color-mix(in oklch, var(--primary) 14%, transparent), transparent 70%)`,
-        }}
-      />
       {item.featured && (
         <div
           aria-hidden
-          className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary to-transparent"
+          className="google-strip absolute inset-x-0 top-0 h-1"
         />
       )}
 
@@ -166,7 +153,7 @@ function Card({ item }: { item: OpenSourceItem }) {
 
       <h3
         className={cn(
-          "relative mt-3 font-mono font-semibold tracking-tight",
+          "relative mt-3 font-mono font-bold",
           item.featured ? "text-2xl" : "text-lg"
         )}
       >
@@ -207,10 +194,10 @@ function Card({ item }: { item: OpenSourceItem }) {
                   type="button"
                   onClick={() => setReg(r)}
                   className={cn(
-                    "cursor-pointer rounded-md px-2 py-0.5 font-mono text-[0.6rem] tracking-wider uppercase transition-colors",
+                    "cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[0.65rem] tracking-wider uppercase transition-colors",
                     r === reg
                       ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "bg-card text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {r}
@@ -218,14 +205,14 @@ function Card({ item }: { item: OpenSourceItem }) {
               ))}
             </div>
           )}
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 py-1.5 ps-3 pe-1.5 font-mono text-xs">
+          <div className="flex items-center gap-2 rounded-xl bg-muted py-1.5 ps-3 pe-1.5 font-mono text-xs">
             <span className="text-primary">$</span>
             <code className="min-w-0 flex-1 truncate">{REGISTRY[reg].cmd(pkg)}</code>
             <button
               type="button"
               onClick={copy}
               aria-label={copied ? t("oss.copied") : t("oss.copy")}
-              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex size-7 shrink-0 cursor-pointer rounded-lg items-center justify-center text-muted-foreground transition-colors hover:bg-g-yellow/25"
             >
               {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
             </button>
@@ -256,7 +243,7 @@ function Card({ item }: { item: OpenSourceItem }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="flex size-8 items-center justify-center rounded-full border border-border transition-colors hover:border-primary hover:text-primary"
+              className="flex size-8 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border transition-colors hover:bg-g-yellow/25"
             >
               <GithubIcon className="size-4" />
             </a>
@@ -267,7 +254,7 @@ function Card({ item }: { item: OpenSourceItem }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={reg}
-              className="flex size-8 items-center justify-center rounded-full border border-border transition-colors hover:border-primary hover:text-primary"
+              className="flex size-8 items-center justify-center rounded-full bg-card shadow-sm ring-1 ring-border transition-colors hover:bg-g-yellow/25"
             >
               <ExternalLink className="size-3.5" />
             </a>
@@ -304,7 +291,7 @@ export function OpenSourceSection({
 
   const stat = (n: number, label: string, format?: (n: number) => string) => (
     <div className="px-4 py-5 text-center">
-      <p className="font-display text-2xl font-bold text-primary tabular-nums sm:text-4xl">
+      <p className="font-display text-3xl text-primary tabular-nums">
         <CountUp to={n} format={format} />
       </p>
       <p className="mt-1.5 font-mono text-[0.6rem] tracking-[0.2em] text-muted-foreground uppercase">
@@ -321,7 +308,7 @@ export function OpenSourceSection({
 
       <FadeIn>
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-stretch">
-          <div className="grid flex-1 grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card/40 backdrop-blur-sm rtl:divide-x-reverse">
+          <div className="pixel-box grid flex-1 grid-cols-3 divide-x divide-border rtl:divide-x-reverse">
             {stat(items.length, t("oss.stat.repos"))}
             {stat(stars, t("oss.stat.stars"), (n) => fmt(Math.round(n)))}
             {stat(monthly, t("oss.stat.downloads"), (n) => fmt(Math.round(n)))}
@@ -331,7 +318,7 @@ export function OpenSourceSection({
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center justify-center gap-2.5 rounded-2xl border border-border bg-card/40 px-6 py-4 font-mono text-xs backdrop-blur-sm transition-colors hover:border-primary hover:text-primary"
+              className="pixel-box pixel-hover group flex items-center justify-center gap-2.5 px-6 py-4 font-mono text-xs hover:bg-g-yellow/25"
             >
               <GithubIcon className="size-5" />
               {handle ? `@${handle}` : "GitHub"}
@@ -349,10 +336,10 @@ export function OpenSourceSection({
               type="button"
               onClick={() => setFilter(k)}
               className={cn(
-                "cursor-pointer rounded-full border px-3.5 py-1 font-mono text-[0.65rem] tracking-wider uppercase transition-colors",
+                "cursor-pointer rounded-full px-3.5 py-1 font-mono text-[0.7rem] tracking-wider uppercase transition-colors",
                 filter === k
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  : "bg-card text-muted-foreground ring-1 ring-border hover:bg-g-yellow/25"
               )}
             >
               {k === "all" ? t("oss.all") : t(KIND_KEY[k])}
@@ -376,7 +363,7 @@ export function OpenSourceSection({
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full border border-border bg-card/40 px-5 py-2.5 font-mono text-xs tracking-wider uppercase backdrop-blur-sm transition-colors hover:border-primary hover:text-primary"
+              className="pixel-box-sm pixel-hover group inline-flex items-center gap-2 rounded-full bg-card px-5 py-2.5 font-mono text-xs tracking-wider uppercase hover:bg-g-yellow/25"
             >
               <GithubIcon className="size-4" />
               {t("oss.viewAll")}

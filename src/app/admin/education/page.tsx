@@ -1,6 +1,7 @@
 import { supabasePublic } from "@/lib/supabase/public";
 import { EducationFormDialog } from "./education-form-dialog";
 import { EducationList } from "./education-list";
+import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 
 export default async function AdminEducationPage() {
@@ -10,11 +11,13 @@ export default async function AdminEducationPage() {
     .order("sort_order", { ascending: true });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Pendidikan</h1>
-        <EducationFormDialog trigger={<Button>Tambah Pendidikan</Button>} />
-      </div>
+    <div>
+      <PageHeader
+        title="Pendidikan"
+        description="Riwayat pendidikan yang tampil di situs."
+        count={items?.length ?? 0}
+        action={<EducationFormDialog trigger={<Button>Tambah Pendidikan</Button>} />}
+      />
       <EducationList items={items ?? []} />
     </div>
   );

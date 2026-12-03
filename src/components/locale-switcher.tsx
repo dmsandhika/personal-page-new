@@ -26,7 +26,7 @@ export function LocaleSwitcher() {
         aria-label={t("locale.switchAria")}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="font-mono text-xs font-semibold uppercase"
+        className="font-mono text-xs font-bold uppercase"
       >
         {SHORT[locale]}
       </Button>
@@ -40,7 +40,7 @@ export function LocaleSwitcher() {
             className="fixed inset-0 z-40 cursor-default"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute inset-e-0 z-50 mt-2 min-w-36 overflow-hidden rounded-lg border bg-popover p-1 shadow-md">
+          <div className="pixel-box-sm absolute rounded-xl inset-e-0 z-50 mt-2 min-w-36 overflow-hidden bg-popover p-1">
             {locales.map((l) => (
               <button
                 key={l}
@@ -50,7 +50,7 @@ export function LocaleSwitcher() {
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-sm transition-colors hover:bg-muted",
+                  "flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm transition-colors hover:bg-g-yellow/25",
                   l === locale ? "text-primary" : "text-foreground"
                 )}
               >

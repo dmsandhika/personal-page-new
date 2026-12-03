@@ -52,8 +52,13 @@ function Thumbnail({ cover, title }: { cover?: string; title: string }) {
   );
 }
 
-// Warna tiap kartu (hue oklch): emerald, teal, hijau, biru, tosca, lime.
-const HUES = [163, 200, 145, 235, 185, 110];
+// Warna tiap kartu: bergilir biru, merah, kuning, hijau (palet Google).
+const CARD_COLORS: { bg: string; fg: string }[] = [
+  { bg: "var(--card-blue)", fg: "var(--card-blue-fg)" },
+  { bg: "var(--card-red)", fg: "var(--card-red-fg)" },
+  { bg: "var(--card-yellow)", fg: "var(--card-yellow-fg)" },
+  { bg: "var(--card-green)", fg: "var(--card-green-fg)" },
+];
 const STACK_OFFSET = 56; // px: tinggi strip header kartu yang tetap terlihat
 const MAX_DEPTH = 5; // kartu ke-6 dst menumpuk di posisi yang sama
 
@@ -74,7 +79,7 @@ function StackCard({ project, index, total, progress, title, description, onOpen
   const covered = Math.min(total - 1 - index, 6);
   const scale = useTransform(progress, [index / total, 1], [1, reduce ? 1 : 1 - covered * 0.035]);
   const images = projectImages(project);
-  const hue = HUES[index % HUES.length];
+  const color = CARD_COLORS[index % CARD_COLORS.length];
   const depth = Math.min(index, MAX_DEPTH);
   const label = project.tags[0] ?? "Project";
   const counter = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
@@ -89,21 +94,17 @@ function StackCard({ project, index, total, progress, title, description, onOpen
           scale,
           transformOrigin: "top center",
           ...({
-            "--sc-bg": `oklch(0.92 0.045 ${hue})`,
-            "--sc-border": `oklch(0.8 0.06 ${hue})`,
-            "--sc-fg": `oklch(0.2 0.03 ${hue})`,
-            "--sc-d-bg": `oklch(0.28 0.055 ${hue})`,
-            "--sc-d-border": `oklch(0.4 0.08 ${hue})`,
-            "--sc-d-fg": `oklch(0.96 0.01 ${hue})`,
+            "--sc-bg": color.bg,
+            "--sc-fg": color.fg,
           } as React.CSSProperties),
         }}
-        className="stack-card flex h-[34rem] flex-col overflow-hidden rounded-[2rem] sm:h-[29rem]"
+        className="stack-card flex h-[34rem] flex-col overflow-hidden sm:h-[29rem]"
       >
         <div className="flex h-[52px] shrink-0 items-center justify-between px-5 sm:px-8">
-          <span className="rounded-full border border-current/20 bg-black/10 px-3 py-1 font-mono text-[0.7rem] tracking-wider uppercase dark:bg-white/10">
+          <span className="rounded-full bg-white/70 px-3 py-1 font-mono text-[0.7rem] tracking-wider uppercase dark:bg-black/25">
             {label}
           </span>
-          <span className="font-mono text-xs tracking-widest opacity-60">{counter}</span>
+          <span className="font-mono text-xs tracking-widest">{counter}</span>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 px-5 pb-5 sm:grid sm:grid-cols-[1.1fr_1fr] sm:gap-8 sm:px-8 sm:pb-8">
@@ -111,23 +112,23 @@ function StackCard({ project, index, total, progress, title, description, onOpen
             type="button"
             onClick={onOpen}
             aria-label={title}
-            className="group relative h-36 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-current/15 sm:order-2 sm:h-auto"
+            className="group relative h-36 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-white/60 sm:order-2 sm:h-auto"
           >
             <Thumbnail cover={images[0]} title={title} />
-            <span className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-black/80 text-white opacity-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:opacity-100 dark:bg-white dark:text-black">
+            <span className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white text-[#202124] opacity-0 transition-opacity duration-100 group-hover:opacity-100">
               <ArrowUpRight className="size-4" />
             </span>
           </button>
 
           <div className="flex min-h-0 flex-1 flex-col justify-end sm:order-1">
-            <h3 className="font-display text-2xl leading-[1.05] font-bold tracking-tight sm:text-4xl">
+            <h3 className="font-display text-3xl leading-[1.05] sm:text-4xl">
               {title}
             </h3>
-            <p className="mt-3 line-clamp-3 text-sm leading-relaxed opacity-75 sm:text-base">
+            <p className="mt-3 line-clamp-3 text-sm leading-relaxed sm:text-lg">
               {description}
             </p>
             {project.tags.length > 1 && (
-              <p className="mt-3 truncate font-mono text-[0.65rem] tracking-wider uppercase opacity-60">
+              <p className="mt-3 truncate font-mono text-xs tracking-wider uppercase">
                 {project.tags.slice(1, 5).join(" · ")}
               </p>
             )}
@@ -135,7 +136,7 @@ function StackCard({ project, index, total, progress, title, description, onOpen
               <button
                 type="button"
                 onClick={onOpen}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black/85 px-4 py-2 font-mono text-[0.7rem] tracking-wider text-white uppercase transition-transform hover:-translate-y-0.5 dark:bg-white dark:text-black"
+                className="pixel-hover inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#202124] px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-[#202124]"
               >
                 Detail <ArrowUpRight className="size-3.5" />
               </button>
@@ -145,7 +146,7 @@ function StackCard({ project, index, total, progress, title, description, onOpen
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Live"
-                  className="flex size-9 items-center justify-center rounded-full border border-current/25 transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+                  className="pixel-hover flex size-9 items-center justify-center rounded-full bg-white/70 dark:bg-black/25"
                 >
                   <ExternalLink className="size-4" />
                 </a>
@@ -156,7 +157,7 @@ function StackCard({ project, index, total, progress, title, description, onOpen
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Repository"
-                  className="flex size-9 items-center justify-center rounded-full border border-current/25 transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+                  className="pixel-hover flex size-9 items-center justify-center rounded-full bg-white/70 dark:bg-black/25"
                 >
                   <GithubIcon className="size-4" />
                 </a>
@@ -254,7 +255,7 @@ export function Projects({ items }: { items: Project[] }) {
                           onClick={() => setImgIndex(idx)}
                           aria-label={`Gambar ${idx + 1}`}
                           className={cn(
-                            "aspect-video h-12 shrink-0 overflow-hidden rounded-md border transition-all",
+                            "aspect-video h-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all",
                             idx === imgIndex
                               ? "border-primary opacity-100"
                               : "border-border opacity-60 hover:opacity-100"
@@ -270,7 +271,7 @@ export function Projects({ items }: { items: Project[] }) {
               )}
               <div className="flex flex-col gap-4 p-6">
                 <DialogHeader>
-                  <DialogTitle className="font-display text-2xl font-semibold tracking-tight">
+                  <DialogTitle className="font-display text-lg leading-snug">
                     {selectedTitle}
                   </DialogTitle>
                   <DialogDescription className="text-sm leading-relaxed whitespace-pre-line">
@@ -284,7 +285,7 @@ export function Projects({ items }: { items: Project[] }) {
                       <Badge
                         key={tag}
                         variant="outline"
-                        className="rounded-full border-border bg-transparent px-3 py-0.5 font-mono text-[0.65rem] tracking-wider text-muted-foreground uppercase"
+                        className="px-3 py-0.5"
                       >
                         {tag}
                       </Badge>

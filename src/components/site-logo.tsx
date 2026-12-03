@@ -5,7 +5,7 @@ export function SiteLogo() {
     <a
       href="#top"
       aria-label="Ke atas"
-      className="fixed top-4 left-4 z-50 transition-transform hover:scale-105"
+      className="fixed top-5 left-4 z-50 transition-transform hover:-translate-y-0.5"
     >
       {/* Tema terang */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

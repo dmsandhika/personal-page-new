@@ -1,4 +1,5 @@
 import { supabasePublic } from "@/lib/supabase/public";
+import { PageHeader } from "@/components/admin/page-header";
 import { ProfileForm } from "./profile-form";
 
 export default async function AdminProfilePage() {
@@ -13,8 +14,8 @@ export default async function AdminProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Edit Profile</h1>
+    <div>
+      <PageHeader title="Profile" description="Nama, judul, bio, dan foto yang tampil di hero dan bagian tentang." />
       <ProfileForm profile={profile} />
     </div>
   );

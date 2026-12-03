@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
 // Sapaan dalam berbagai bahasa. Warna terang yang menyala di latar hitam.
@@ -16,10 +17,13 @@ const GREETINGS: { text: string; label: string; color: string; lang?: string }[]
 const STEP_MS = 300; // durasi tiap sapaan tampil
 
 export function SplashScreen() {
+  const pathname = usePathname();
+  const skip = pathname.startsWith("/admin"); // admin: tanpa splash
   const [index, setIndex] = useState(0);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(skip);
 
   useEffect(() => {
+    if (skip) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -38,6 +42,7 @@ export function SplashScreen() {
       clearInterval(interval);
       document.body.style.overflow = prevOverflow;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const current = GREETINGS[index];

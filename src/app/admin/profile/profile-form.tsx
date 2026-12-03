@@ -306,9 +306,12 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </CardContent>
       </Card>
 
-      <Button type="submit" disabled={isPending}>
-        {isPending ? "Menyimpan..." : "Simpan Perubahan"}
-      </Button>
+      <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-2xl bg-background/90 p-3 ps-4 shadow-lg ring-1 ring-foreground/10 backdrop-blur">
+        <p className="hidden text-sm text-muted-foreground sm:block">Perubahan baru tampil di situs setelah disimpan.</p>
+        <Button type="submit" disabled={isPending} className="ms-auto min-w-36">
+          {isPending ? "Menyimpan..." : "Simpan Perubahan"}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -23,15 +22,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { deleteEducation, reorderEducation } from "./actions";
 import { EducationFormDialog } from "./education-form-dialog";
 import type { Education } from "@/lib/types";
+import { AdminRow, DeleteButton, EditButton, EmptyState, MetaChip } from "@/components/admin/list-parts";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 function formatMonthYear(date: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString("id-ID", {
@@ -54,59 +47,43 @@ function SortableRow({
   });
 
   return (
-    <TableRow
-      ref={setNodeRef}
+    <AdminRow
+      rowRef={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={isDragging ? "relative z-10 bg-muted/50" : undefined}
-    >
-      <TableCell className="w-8">
-        <button
-          type="button"
-          aria-label="Urutkan"
-          className="touch-none text-muted-foreground active:cursor-grabbing"
-          {...attributes}
-          {...listeners}
-        >
-          <GripVertical className="size-4 cursor-grab" />
-        </button>
-      </TableCell>
-      <TableCell>
-        {item.institution_logo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.institution_logo_url}
-            alt={item.institution}
-            className="size-8 rounded object-contain"
+      className={isDragging ? "relative z-10 shadow-xl ring-primary/40" : undefined}
+      handle={{ ...attributes, ...listeners }}
+      leading={item.institution_logo_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.institution_logo_url} alt="" className="size-11 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-foreground/10" />
+      ) : undefined}
+      actions={
+        <>
+          <EducationFormDialog
+            education={item}
+            trigger={<EditButton />}
           />
-        ) : null}
-      </TableCell>
-      <TableCell className="font-medium">{item.institution}</TableCell>
-      <TableCell>
+          <DeleteButton disabled={isPending} onClick={() => onDelete(item.id)} />
+        </>
+      }
+    >
+      <p className="truncate font-medium">{item.institution}</p>
+      <p className="truncate text-sm text-muted-foreground">
         {item.degree} · {item.field_of_study}
-      </TableCell>
-      <TableCell>
-        {formatMonthYear(item.start_date)} – {item.end_date ? formatMonthYear(item.end_date) : "Sekarang"}
-      </TableCell>
-      <TableCell className="flex justify-end gap-2">
-        <EducationFormDialog
-          education={item}
-          trigger={
-            <Button variant="ghost" size="icon">
-              <Pencil className="size-4" />
-            </Button>
-          }
-        />
-        <Button variant="ghost" size="icon" disabled={isPending} onClick={() => onDelete(item.id)}>
-          <Trash2 className="size-4" />
-        </Button>
-      </TableCell>
-    </TableRow>
+      </p>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <MetaChip tone="blue">
+          {formatMonthYear(item.start_date)} – {item.end_date ? formatMonthYear(item.end_date) : "Sekarang"}
+        </MetaChip>
+        {item.gpa && <MetaChip>IPK {item.gpa}</MetaChip>}
+      </div>
+    </AdminRow>
   );
 }
 
 export function EducationList({ items: initialItems }: { items: Education[] }) {
   const [items, setItems] = useState(initialItems);
   const [prevInitialItems, setPrevInitialItems] = useState(initialItems);
+  const [toDelete, setToDelete] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -118,8 +95,9 @@ export function EducationList({ items: initialItems }: { items: Education[] }) {
     setItems(initialItems);
   }
 
-  function handleDelete(id: string) {
-    if (!confirm("Hapus data pendidikan ini?")) return;
+  function confirmDelete() {
+    const id = toDelete;
+    if (!id) return;
     startTransition(async () => {
       const result = await deleteEducation(id);
       if (result?.error) toast.error(result.error);
@@ -141,35 +119,42 @@ export function EducationList({ items: initialItems }: { items: Education[] }) {
       if (result?.error) {
         toast.error(result.error);
         setItems(initialItems);
+      } else {
+        toast.success("Urutan disimpan");
       }
     });
   }
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">Belum ada data pendidikan.</p>;
+    return (
+      <EmptyState
+        title="Belum ada pendidikan"
+        description="Tambahkan riwayat pendidikan pertamamu."
+        action={<EducationFormDialog trigger={<Button>Tambah Pendidikan</Button>} />}
+      />
+    );
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-8" />
-            <TableHead className="w-10" />
-            <TableHead>Institusi</TableHead>
-            <TableHead>Jenjang / Jurusan</TableHead>
-            <TableHead>Periode</TableHead>
-            <TableHead className="text-right">Aksi</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+    <>
+      <p className="mb-3 text-xs text-muted-foreground">Seret ikon titik untuk mengubah urutan tampil di situs.</p>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+          <ul className="space-y-3">
             {items.map((item) => (
-              <SortableRow key={item.id} item={item} isPending={isPending} onDelete={handleDelete} />
+              <SortableRow key={item.id} item={item} isPending={isPending} onDelete={setToDelete} />
             ))}
-          </SortableContext>
-        </TableBody>
-      </Table>
-    </DndContext>
+          </ul>
+        </SortableContext>
+      </DndContext>
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(o) => !o && setToDelete(null)}
+        title="Hapus data pendidikan ini?"
+        description="Tindakan ini tidak bisa dibatalkan."
+        pending={isPending}
+        onConfirm={confirmDelete}
+      />
+    </>
   );
 }

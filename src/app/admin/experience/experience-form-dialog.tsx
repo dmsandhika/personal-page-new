@@ -52,7 +52,7 @@ export function ExperienceFormDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger} />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit Experience" : "Tambah Experience"}</DialogTitle>
         </DialogHeader>
@@ -179,9 +179,11 @@ export function ExperienceFormDialog({
             </div>
           </div>
 
-          <Button type="submit" disabled={isPending} className="w-full">
-            {isPending ? "Menyimpan..." : "Simpan"}
-          </Button>
+          <div className="sticky -bottom-4 z-10 -mx-4 -mb-4 flex justify-end border-t bg-popover/95 p-4 backdrop-blur">
+            <Button type="submit" disabled={isPending} className="min-w-28">
+              {isPending ? "Menyimpan..." : "Simpan"}
+            </Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

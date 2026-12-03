@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { ScrollProgress } from "@/components/fx/scroll-progress";
 
 // Lapisan latar global: kisi pixel + beberapa balok pixel 4 warna melayang,
@@ -12,6 +15,10 @@ const BLOCKS = [
 ];
 
 export function AuroraBackground() {
+  // Panel admin tidak memakai dekorasi situs publik.
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <>
       <ScrollProgress />

@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -23,15 +22,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { deleteExperience, reorderExperience } from "./actions";
 import { ExperienceFormDialog } from "./experience-form-dialog";
 import type { Experience } from "@/lib/types";
+import { AdminRow, DeleteButton, EditButton, EmptyState, MetaChip } from "@/components/admin/list-parts";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 function formatMonthYear(date: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString("id-ID", {
@@ -54,47 +47,38 @@ function SortableRow({
   });
 
   return (
-    <TableRow
-      ref={setNodeRef}
+    <AdminRow
+      rowRef={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={isDragging ? "relative z-10 bg-muted/50" : undefined}
+      className={isDragging ? "relative z-10 shadow-xl ring-primary/40" : undefined}
+      handle={{ ...attributes, ...listeners }}
+      leading={undefined}
+      actions={
+        <>
+          <ExperienceFormDialog
+            experience={item}
+            trigger={<EditButton />}
+          />
+          <DeleteButton disabled={isPending} onClick={() => onDelete(item.id)} />
+        </>
+      }
     >
-      <TableCell className="w-8">
-        <button
-          type="button"
-          aria-label="Urutkan"
-          className="touch-none text-muted-foreground active:cursor-grabbing"
-          {...attributes}
-          {...listeners}
-        >
-          <GripVertical className="size-4 cursor-grab" />
-        </button>
-      </TableCell>
-      <TableCell className="font-medium">{item.role}</TableCell>
-      <TableCell>{item.company}</TableCell>
-      <TableCell>
-        {formatMonthYear(item.start_date)} – {item.end_date ? formatMonthYear(item.end_date) : "Sekarang"}
-      </TableCell>
-      <TableCell className="flex justify-end gap-2">
-        <ExperienceFormDialog
-          experience={item}
-          trigger={
-            <Button variant="ghost" size="icon">
-              <Pencil className="size-4" />
-            </Button>
-          }
-        />
-        <Button variant="ghost" size="icon" disabled={isPending} onClick={() => onDelete(item.id)}>
-          <Trash2 className="size-4" />
-        </Button>
-      </TableCell>
-    </TableRow>
+      <p className="truncate font-medium">{item.role}</p>
+      <p className="truncate text-sm text-muted-foreground">{item.company}</p>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <MetaChip tone="blue">
+          {formatMonthYear(item.start_date)} – {item.end_date ? formatMonthYear(item.end_date) : "Sekarang"}
+        </MetaChip>
+        <MetaChip>{item.employment_type}</MetaChip>
+      </div>
+    </AdminRow>
   );
 }
 
 export function ExperienceList({ items: initialItems }: { items: Experience[] }) {
   const [items, setItems] = useState(initialItems);
   const [prevInitialItems, setPrevInitialItems] = useState(initialItems);
+  const [toDelete, setToDelete] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -106,8 +90,9 @@ export function ExperienceList({ items: initialItems }: { items: Experience[] })
     setItems(initialItems);
   }
 
-  function handleDelete(id: string) {
-    if (!confirm("Hapus experience ini?")) return;
+  function confirmDelete() {
+    const id = toDelete;
+    if (!id) return;
     startTransition(async () => {
       const result = await deleteExperience(id);
       if (result?.error) toast.error(result.error);
@@ -129,34 +114,42 @@ export function ExperienceList({ items: initialItems }: { items: Experience[] })
       if (result?.error) {
         toast.error(result.error);
         setItems(initialItems);
+      } else {
+        toast.success("Urutan disimpan");
       }
     });
   }
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">Belum ada data experience.</p>;
+    return (
+      <EmptyState
+        title="Belum ada pengalaman"
+        description="Tambahkan pengalaman kerja atau organisasi pertamamu."
+        action={<ExperienceFormDialog trigger={<Button>Tambah Pengalaman</Button>} />}
+      />
+    );
   }
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-8" />
-            <TableHead>Role</TableHead>
-            <TableHead>Perusahaan</TableHead>
-            <TableHead>Periode</TableHead>
-            <TableHead className="text-right">Aksi</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+    <>
+      <p className="mb-3 text-xs text-muted-foreground">Seret ikon titik untuk mengubah urutan tampil di situs.</p>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+          <ul className="space-y-3">
             {items.map((item) => (
-              <SortableRow key={item.id} item={item} isPending={isPending} onDelete={handleDelete} />
+              <SortableRow key={item.id} item={item} isPending={isPending} onDelete={setToDelete} />
             ))}
-          </SortableContext>
-        </TableBody>
-      </Table>
-    </DndContext>
+          </ul>
+        </SortableContext>
+      </DndContext>
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(o) => !o && setToDelete(null)}
+        title="Hapus experience ini?"
+        description="Tindakan ini tidak bisa dibatalkan."
+        pending={isPending}
+        onConfirm={confirmDelete}
+      />
+    </>
   );
 }

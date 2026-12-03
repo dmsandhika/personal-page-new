@@ -1,6 +1,7 @@
 import { supabasePublic } from "@/lib/supabase/public";
 import { ProjectFormDialog } from "./project-form-dialog";
 import { ProjectList } from "./project-list";
+import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 
 export default async function AdminProjectsPage() {
@@ -10,11 +11,13 @@ export default async function AdminProjectsPage() {
     .order("sort_order", { ascending: true });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Projects</h1>
-        <ProjectFormDialog trigger={<Button>Tambah Project</Button>} />
-      </div>
+    <div>
+      <PageHeader
+        title="Projects"
+        description="Project portofolio yang tampil sebagai kartu bertumpuk."
+        count={items?.length ?? 0}
+        action={<ProjectFormDialog trigger={<Button>Tambah Project</Button>} />}
+      />
       <ProjectList items={items ?? []} />
     </div>
   );

@@ -3,6 +3,7 @@ import { supabasePublic } from "@/lib/supabase/public";
 import { getProfile, siteUrl } from "@/lib/site";
 import { Hero } from "@/components/sections/hero";
 import { TechMarquee } from "@/components/tech-marquee";
+import { PacmanStrip } from "@/components/fx/pacman-strip";
 import { About } from "@/components/sections/about";
 import { Education } from "@/components/sections/education";
 import { Experience } from "@/components/sections/experience";
@@ -115,6 +116,7 @@ export default async function Home() {
       <PageControls />
       <Hero profile={profile} />
       <TechMarquee />
+      <PacmanStrip className="mt-6" />
       <About
         profile={profile}
         stats={{
@@ -127,6 +129,7 @@ export default async function Home() {
       <Experience items={experience ?? []} />
       <Projects items={projects ?? []} />
       <OpenSourceSection items={openSourceItems} githubUrl={profile.github_url} />
+      <PacmanStrip />
       <Contact profile={profile} />
       <NavDock
         available={[

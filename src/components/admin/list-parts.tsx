@@ -49,9 +49,11 @@ export function AdminRow({
   );
 }
 
-export function EditButton() {
+// Dipakai sebagai `trigger` DialogTrigger: props (onClick, ref, aria-*) dari
+// trigger HARUS diteruskan ke Button, kalau tidak dialog tidak terbuka.
+export function EditButton(props: React.ComponentProps<typeof Button>) {
   return (
-    <Button variant="ghost" size="icon" aria-label="Edit" title="Edit">
+    <Button variant="ghost" size="icon" aria-label="Edit" title="Edit" {...props}>
       <Pencil className="size-4" />
     </Button>
   );
